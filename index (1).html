@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KinoTM - Kino dünýäsi</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#101116;color:white;font-family:Arial,sans-serif}
+header{background:#191a21;padding:16px;position:sticky;top:0;z-index:5;border-bottom:1px solid #292a32}
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:auto}
+.logo{font-size:27px;font-weight:bold}.logo span{color:#ef3434}
+nav a{color:#ddd;text-decoration:none;margin-left:15px;font-size:14px}
+.container{max-width:1100px;margin:auto;padding:20px}
+.search{width:100%;padding:14px;border:1px solid #333;border-radius:8px;background:#202129;color:white;font-size:16px;margin-bottom:22px}
+h2{font-size:21px;margin-bottom:16px}
+.categories{display:flex;gap:9px;overflow-x:auto;margin-bottom:25px;padding-bottom:5px}
+.categories button{background:#252630;color:white;border:0;border-radius:20px;padding:10px 17px;white-space:nowrap;cursor:pointer}
+.categories button.active{background:#e73535}
+.movies{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.movie{background:#1b1c24;border-radius:9px;overflow:hidden;cursor:pointer;transition:.2s}
+.movie:hover{transform:translateY(-4px)}
+.poster{height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:22px;font-weight:bold;background:linear-gradient(140deg,#472d52,#171923)}
+.movie:nth-child(2) .poster{background:linear-gradient(140deg,#16465a,#171923)}
+.movie:nth-child(3) .poster{background:linear-gradient(140deg,#74432b,#171923)}
+.movie:nth-child(4) .poster{background:linear-gradient(140deg,#31533c,#171923)}
+.movie-info{padding:12px}.movie-info h3{font-size:15px;margin-bottom:7px}
+.movie-info p{color:#aaa;font-size:12px}.rating{color:#ffc64a!important;margin-top:8px}
+footer{text-align:center;padding:30px;color:#888;margin-top:35px;border-top:1px solid #292a32}
+.modal{display:none;position:fixed;inset:0;z-index:10;background:#000d;align-items:center;justify-content:center;padding:20px}
+.modal-content{background:#202129;padding:24px;border-radius:12px;width:100%;max-width:450px}
+.modal-content h2{margin-bottom:12px}.modal-content p{color:#ccc;line-height:1.6}
+.play{width:100%;padding:13px;margin-top:20px;background:#e73535;border:0;border-radius:7px;color:white;font-size:16px}
+.close{float:right;background:none;border:0;color:white;font-size:25px;cursor:pointer}
+@media(max-width:650px){.movies{grid-template-columns:repeat(2,1fr);gap:10px}.poster{height:155px}nav a{margin-left:8px;font-size:12px}.logo{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <div class="logo">KINO<span>TM</span></div>
+  <nav><a href="#">Baş sahypa</a><a href="#movies">Filmler</a></nav>
+</div></header>
+<main class="container">
+  <input class="search" id="search" placeholder="🔍 Film gözle..." oninput="filterMovies()">
+  <h2>Film kategoriýalary</h2>
+  <div class="categories">
+    <button class="active" onclick="setCategory('Ählisi',this)">Ählisi</button>
+    <button onclick="setCategory('Söweş',this)">Söweş</button>
+    <button onclick="setCategory('Komediýa',this)">Komediýa</button>
+    <button onclick="setCategory('Drama',this)">Drama</button>
+    <button onclick="setCategory('Gorkunç',this)">Gorkunç</button>
+  </div>
+  <h2 id="movies">Täze filmler</h2>
+  <div class="movies" id="movieList">
+    <div class="movie" data-category="Söweş" data-title="Garaňky dünýä" onclick="openMovie(this)">
+      <div class="poster">GARAŇKY<br>DÜNÝÄ</div><div class="movie-info"><h3>Garaňky dünýä</h3><p>2026 · Söweş</p><p class="rating">★ 8.5</p></div>
+    </div>
+    <div class="movie" data-category="Drama" data-title="Soňky ýol" onclick="openMovie(this)">
+      <div class="poster">SOŇKY<br>ÝOL</div><div class="movie-info"><h3>Soňky ýol</h3><p>2026 · Drama</p><p class="rating">★ 8.2</p></div>
+    </div>
+    <div class="movie" data-category="Komediýa" data-title="Gülki wagty" onclick="openMovie(this)">
+      <div class="poster">GÜLKI<br>WAGTY</div><div class="movie-info"><h3>Gülki wagty</h3><p>2025 · Komediýa</p><p class="rating">★ 7.9</p></div>
+    </div>
+    <div class="movie" data-category="Gorkunç" data-title="Gizlin syr" onclick="openMovie(this)">
+      <div class="poster">GIZLIN<br>SYR</div><div class="movie-info"><h3>Gizlin syr</h3><p>2026 · Gorkunç</p><p class="rating">★ 8.0</p></div>
+    </div>
+  </div>
+</main>
+<div class="modal" id="modal" onclick="closeOutside(event)">
+  <div class="modal-content">
+    <button class="close" onclick="closeMovie()">×</button>
+    <h2 id="modalTitle"></h2>
+    <p id="modalDescription">Film barada maglumat.</p>
+    <button class="play" onclick="playMovie()">▶ Filmi gör</button>
+  </div>
+</div>
+<footer>© 2026 KINOTM · Ähli hukuklar goralan</footer>
+<script>
+let currentCategory="Ählisi";
+function setCategory(category,button){
+  currentCategory=category;
+  document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");filterMovies();
+}
+function filterMovies(){
+  let search=document.getElementById("search").value.toLowerCase();
+  document.querySelectorAll(".movie").forEach(movie=>{
+    let title=movie.dataset.title.toLowerCase(),category=movie.dataset.category;
+    movie.style.display=title.includes(search)&&(currentCategory==="Ählisi"||category===currentCategory)?"":"none";
+  });
+}
+function openMovie(movie){
+  document.getElementById("modalTitle").textContent=movie.dataset.title;
+  document.getElementById("modalDescription").textContent="Bu film barada maglumat. Filmiň düşündirişini we beýleki maglumatlaryny soň goşup bilersiň.";
+  document.getElementById("modal").style.display="flex";
+}
+function closeMovie(){document.getElementById("modal").style.display="none"}
+function closeOutside(event){if(event.target.id==="modal")closeMovie()}
+function playMovie(){alert("Bu filme wideo faýly entek birikdirilmedi.")}
+</script>
+</body>
+</html>
